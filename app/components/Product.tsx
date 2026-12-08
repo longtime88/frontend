@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useState } from "react";
 import { addProductToShopwareCart, resolveShopwareProductId } from "@/lib/shopwareCart";
-import { SHOPWARE_CART_URL } from "@/lib/shopwareStorefront";
 
 type ProductItem = { id: string; shopwareProductId?: string; name: string; price: number; image: string; description?: string; category?: string; badge?: string };
 
@@ -25,7 +24,7 @@ export default function Product({ product }: { product: ProductItem }) {
     try {
       await addProductToShopwareCart(shopwareProductId);
       window.dispatchEvent(new Event("cart-updated"));
-      window.location.assign(SHOPWARE_CART_URL);
+      window.dispatchEvent(new Event("open-cart"));
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "Produkt konnte nicht hinzugefügt werden.");
     } finally { setIsAdding(false); }

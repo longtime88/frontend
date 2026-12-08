@@ -8,7 +8,7 @@ function getRateLimitKey(request: NextRequest): string {
   return `${ip}-${ua.substring(0, 50)}`;
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!pathname.startsWith("/api/")) {

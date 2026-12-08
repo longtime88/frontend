@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { fetchShopwareCart } from "@/lib/shopwareCart";
-import { SHOPWARE_CART_URL } from "@/lib/shopwareStorefront";
 
 function Icon({ name }: { name: "search" | "user" | "heart" | "bag" | "menu" | "close" }) {
   const paths = {
@@ -64,7 +63,7 @@ export default function Header() {
         <button type="button" onClick={() => setSearchOpen((open) => !open)} className="hidden transition-colors hover:text-[#0d0d0d] sm:block" aria-label="Suche öffnen"><Icon name="search" /></button>
         <Link href="/anmelden" className="hidden transition-colors hover:text-[#0d0d0d] sm:block" aria-label="Anmelden"><Icon name="user" /></Link>
         <Link href="/konto" className="hidden transition-colors hover:text-[#0d0d0d] sm:block" aria-label="Merkliste"><Icon name="heart" /></Link>
-        <a href={SHOPWARE_CART_URL} className="relative transition-colors hover:text-[#0d0d0d]" aria-label="Warenkorb öffnen"><Icon name="bag" />{cartCount > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c8a97e] px-1 text-[10px] font-medium leading-none text-white">{cartCount}</span>}</a>
+        <button type="button" onClick={() => window.dispatchEvent(new Event("open-cart"))} className="relative transition-colors hover:text-[#0d0d0d]" aria-label="Warenkorb öffnen"><Icon name="bag" />{cartCount > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c8a97e] px-1 text-[10px] font-medium leading-none text-white">{cartCount}</span>}</button>
       </div>
     </div>
     <div className={`overflow-hidden border-t border-[#eeeae5] transition-all duration-300 ${searchOpen ? "max-h-16" : "max-h-0 border-t-0"}`}>
