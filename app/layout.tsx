@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import Header from '@/app/components/Header';
 import Footer from "@/app/components/Footer";
@@ -44,6 +45,7 @@ export default function RootLayout({
         <main className="mx-auto w-full flex-1">{children}</main>
         <Footer />
         <CartDrawer />
+        <Script src="https://mcp.figma.com/mcp/html-to-design/capture.js" strategy="afterInteractive" />
       </body>
     </html>
   );

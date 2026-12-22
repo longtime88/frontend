@@ -2,47 +2,116 @@
 
 import { useState } from "react";
 
-// Wird über NEXT_PUBLIC_CHAT_URL in der Umgebung konfiguriert.
-const chatUrl = process.env.NEXT_PUBLIC_CHAT_URL;
-
 // Zeigt den Chat-Button und blendet bei Bedarf das Chatfenster ein.
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const [sending, setsending] = useState(false);
+
+  
+
+
 
   return (
     <>
       {/* Das Chatfenster wird nur geöffnet gerendert. */}
       {isOpen && (
-        <div
+        <section
           id="customer-chat"
-          aria-label="Kundenservice-Chat"
-          className="fixed bottom-24 left-6 z-50 flex h-[500px] w-[360px] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+          aria-label="Molinka Kundenservice-Chat"
+          className="fixed bottom-24 left-4 z-50 flex h-[min(620px,calc(100dvh-8rem))] w-[390px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#e9e3dc] bg-[#fbfaf8] shadow-[0_24px_80px_rgba(13,13,13,0.22)] sm:left-6"
         >
-          <div className="flex items-center justify-between bg-[#111111] px-4 py-3 text-white">
-            <h2 className="text-sm font-medium">Kundenservice-Chat</h2>
+          <header className="flex items-center justify-between bg-[#111111] px-5 py-4 text-white">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-full bg-[#c8a97e] font-display text-lg font-semibold text-[#111111]">
+                M
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold">Molinka Kundenservice</h2>
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-white/65">
+                  <span className="size-2 rounded-full bg-emerald-400" />
+                  Wir helfen dir gerne
+                </p>
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Chat schließen"
-              className="rounded p-1 text-xl leading-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a97e]"
+              className="rounded-lg p-2 text-xl leading-none text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8a97e]"
             >
               ×
             </button>
-          </div>
-          {/* Lädt den konfigurierten Chat oder zeigt einen Hinweis zur Einrichtung. */}
-          {chatUrl ? (
-            <iframe
-              src={chatUrl}
-              title="Kundenservice-Chat"
-              className="min-h-0 flex-1 border-0"
-            />
-          ) : (
-            <p className="m-auto max-w-xs px-6 text-center text-sm text-[#666666]">
-              Der Chat ist noch nicht konfiguriert. Bitte hinterlege die Chat-URL
-              in <code>NEXT_PUBLIC_CHAT_URL</code>.
+          </header>
+
+          <div className="flex-1 space-y-5 overflow-y-auto px-4 py-6 sm:px-5">
+            <p className="text-center text-[11px] font-medium uppercase tracking-[0.16em] text-[#aaa39a]">
+              Molinka Support
             </p>
-          )}
-        </div>
+
+            <div className="flex items-end gap-2">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#e9e0d3] text-xs font-semibold text-[#785f43]">
+                M
+              </div>
+              <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-sm leading-relaxed text-[#3a3631] shadow-sm ring-1 ring-[#eee9e2]">
+                Hallo! Schön, dass du da bist. Wie können wir dir bei deinem
+                Projekt helfen?
+                <p className="mt-2 text-[11px] text-[#aaa39a]">Molinka · gerade eben</p>
+              </div>
+            </div>
+
+            <div className="pl-9">
+              <p className="mb-2 text-xs text-[#888078]">Häufige Themen</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-full border border-[#d9c8b2] px-3 py-1.5 text-xs text-[#6e5840]">
+                  Shopware-Plugins
+                </span>
+                <span className="rounded-full border border-[#d9c8b2] px-3 py-1.5 text-xs text-[#6e5840]">
+                  Bestellung &amp; Zahlung
+                </span>
+                <span className="rounded-full border border-[#d9c8b2] px-3 py-1.5 text-xs text-[#6e5840]">
+                  Persönliche Beratung
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <footer className="border-t border-[#e9e3dc] bg-white p-4">
+            <label htmlFor="customer-chat-message" className="sr-only">
+              Nachricht an den Kundenservice
+            </label>
+            <div className="flex items-end gap-2 rounded-xl border border-[#e5dfd7] bg-[#fbfaf8] p-2 focus-within:border-[#c8a97e]">
+              <textarea
+                id="customer-chat-message"
+                rows={1}
+                placeholder="Schreib uns eine Nachricht …"
+                className="max-h-24 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-[#27231f] outline-none placeholder:text-[#aaa39a]"
+              />
+              <button
+                type="button"
+                disabled
+                aria-label="Nachricht senden"
+                className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#c8a97e] text-[#111111] opacity-50"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="m22 2-7 20-4-9-9-4Z" />
+                  <path d="M22 2 11 13" />
+                </svg>
+              </button>
+            </div>
+            <p className="mt-2 text-center text-[10px] text-[#aaa39a]">
+              Molinka · Persönlicher Support für dein Projekt
+            </p>
+          </footer>
+        </section>
       )}
       {/* Schaltet das Chatfenster ein oder aus. */}
       <button
@@ -51,7 +120,7 @@ export default function ChatWidget() {
         aria-expanded={isOpen}
         aria-controls="customer-chat"
         onClick={() => setIsOpen((open) => !open)}
-        className="fixed bottom-6 left-6 z-50 flex size-14 items-center justify-center rounded-full bg-[#c8a97e] text-[#0d0d0d] shadow-[0_12px_32px_rgba(13,13,13,0.22)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#d6bc98] hover:shadow-[0_16px_38px_rgba(13,13,13,0.28)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c8a97e]"
+        className="fixed bottom-6 left-6 z-50 flex size-14 items-center justify-center rounded-full bg-emerald-500 text-emerald-950 shadow-[0_12px_32px_rgba(13,13,13,0.22)] transition-all duration-300 hover:-translate-y-1 hover:bg-emerald-400 hover:shadow-[0_16px_38px_rgba(13,13,13,0.28)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-500"
       >
         <svg
           aria-hidden="true"
