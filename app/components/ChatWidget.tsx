@@ -1,15 +1,61 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+
+type ChatMessage = {
+  role: "user" | "assistant";
+  text: string;
+};
 
 // Zeigt den Chat-Button und blendet bei Bedarf das Chatfenster ein.
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
-  const [sending, setsending] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState("");
 
-  
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const message = draft.trim();
 
+    if (!message || isSending) {
+      return;
+    }
 
+    setMessages((current) => [...current, { role: "user", text: message }]);
+    setDraft("");
+    setError("");
+    setIsSending(true);
+
+    try {
+      const response = await fetch("http://localhost:8000/support/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Der Chat-Server antwortet mit Status ${response.status}.`);
+      }
+
+      const data: { replay: string } = await response.json();
+      setMessages((current) => [
+        ...current,
+        { role: "assistant", text: data.replay },
+      ]);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Die Nachricht konnte nicht gesendet werden.",
+      );
+    } finally {
+      setIsSending(false);
+    }
+  }
 
   return (
     <>
@@ -43,7 +89,10 @@ export default function ChatWidget() {
             </button>
           </header>
 
-          <div className="flex-1 space-y-5 overflow-y-auto px-4 py-6 sm:px-5">
+          <div
+            aria-live="polite"
+            className="flex-1 space-y-5 overflow-y-auto px-4 py-6 sm:px-5"
+          >
             <p className="text-center text-[11px] font-medium uppercase tracking-[0.16em] text-[#aaa39a]">
               Molinka Support
             </p>
@@ -58,6 +107,36 @@ export default function ChatWidget() {
                 <p className="mt-2 text-[11px] text-[#aaa39a]">Molinka · gerade eben</p>
               </div>
             </div>
+
+            {messages.map((message, index) => (
+              <div
+                key={`${message.role}-${index}`}
+                className={`flex items-end gap-2 ${
+                  message.role === "user" ? "justify-end" : ""
+                }`}
+              >
+                {message.role === "assistant" && (
+                  <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#e9e0d3] text-xs font-semibold text-[#785f43]">
+                    M
+                  </div>
+                )}
+                <div
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
+                    message.role === "user"
+                      ? "rounded-br-sm bg-[#c8a97e] text-[#111111]"
+                      : "rounded-bl-sm bg-white text-[#3a3631] ring-1 ring-[#eee9e2]"
+                  }`}
+                >
+                  {message.text}
+                </div>
+              </div>
+            ))}
+
+            {isSending && (
+              <p className="pl-9 text-xs text-[#888078]" role="status">
+                Molinka schreibt …
+              </p>
+            )}
 
             <div className="pl-9">
               <p className="mb-2 text-xs text-[#888078]">Häufige Themen</p>
@@ -79,18 +158,24 @@ export default function ChatWidget() {
             <label htmlFor="customer-chat-message" className="sr-only">
               Nachricht an den Kundenservice
             </label>
-            <div className="flex items-end gap-2 rounded-xl border border-[#e5dfd7] bg-[#fbfaf8] p-2 focus-within:border-[#c8a97e]">
+            <form
+              onSubmit={handleSubmit}
+              className="flex items-end gap-2 rounded-xl border border-[#e5dfd7] bg-[#fbfaf8] p-2 focus-within:border-[#c8a97e]"
+            >
               <textarea
                 id="customer-chat-message"
                 rows={1}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                disabled={isSending}
                 placeholder="Schreib uns eine Nachricht …"
                 className="max-h-24 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-[#27231f] outline-none placeholder:text-[#aaa39a]"
               />
               <button
-                type="button"
-                disabled
+                type="submit"
+                disabled={isSending || !draft.trim()}
                 aria-label="Nachricht senden"
-                className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#c8a97e] text-[#111111] opacity-50"
+                className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#c8a97e] text-[#111111] transition disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <svg
                   aria-hidden="true"
@@ -106,7 +191,12 @@ export default function ChatWidget() {
                   <path d="M22 2 11 13" />
                 </svg>
               </button>
-            </div>
+            </form>
+            {error && (
+              <p className="mt-2 text-center text-xs text-red-700" role="alert">
+                {error}
+              </p>
+            )}
             <p className="mt-2 text-center text-[10px] text-[#aaa39a]">
               Molinka · Persönlicher Support für dein Projekt
             </p>
