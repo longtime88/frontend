@@ -10,10 +10,8 @@ import {
   ArrowForward,
   CheckCircleOutline,
   ErrorOutline,
-  AccountCircleOutlined,
-  ShoppingBagOutlined,
-  DownloadOutlined,
-  ShieldOutlined,
+  Visibility,
+  VisibilityOff,
 } from "@mui/icons-material";
 import {
   TextField,
@@ -23,8 +21,9 @@ import {
   InputAdornment,
   FormControlLabel,
   Checkbox,
-  Paper,
+  IconButton,
 } from "@mui/material";
+import AccountEntry, { accountAction } from "@/app/components/AccountEntry";
 
 export default function Anmelden() {
   const router = useRouter();
@@ -34,6 +33,7 @@ export default function Anmelden() {
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const slowLoginTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -78,197 +78,126 @@ export default function Anmelden() {
     }
   }
 
-  const features = [
-    { icon: <ShoppingBagOutlined fontSize="small" />, title: "Bestellungen & Rechnungen", desc: "Ein schneller Überblick über alle Bestellungen und Zahlungen." },
-    { icon: <DownloadOutlined fontSize="small" />, title: "Schneller Checkout", desc: "Gespeicherte Daten erleichtern dir zukünftige Käufe." },
-    { icon: <ShieldOutlined fontSize="small" />, title: "Sichere Kontodaten", desc: "Deine Daten bleiben geschützt und sauber verwaltet." },
-  ];
-
   const inputSx = {
     "& .MuiInputBase-root": {
       borderRadius: "12px",
       backgroundColor: "#ffffff",
       color: "#18212b",
       "& fieldset": { borderColor: "#e5e7eb" },
-      "&:hover fieldset": { borderColor: "#fe8b19" },
-      "&.Mui-focused fieldset": { borderColor: "#fe8b19" },
+      "&:hover fieldset": { borderColor: "#8a5b30" },
+      "&.Mui-focused fieldset": { borderColor: "#8a5b30", borderWidth: "2px" },
     },
     "& .MuiInputLabel-root": { color: "#485563", fontWeight: 500 },
-    "& .MuiInputLabel-root.Mui-focused": { color: "#d96b08" },
+    "& .MuiInputLabel-root.Mui-focused": { color: "#794b25" },
     "& .MuiOutlinedInput-input::placeholder": { color: "#9ca3af", opacity: 1 },
   };
 
   return (
-    <section className="bg-[radial-gradient(circle_at_top,_#fffaf4_0%,_#f5f1eb_35%,_#efeae4_100%)] px-4 py-12 text-[#1f2937] md:px-6 md:py-16">
-      <div className="mx-auto max-w-6xl">
-        <nav className="mb-6 text-sm text-gray-500" aria-label="Breadcrumb">
-          <Link href="/" className="transition hover:text-[#b65d00]">Startseite</Link>
-          <span className="mx-2 text-gray-300">/</span>
-          <span className="font-medium text-gray-800">Anmelden</span>
-        </nav>
+    <AccountEntry mode="login" title="Willkommen zurück" description="Melde dich mit deiner E-Mail-Adresse und deinem Passwort an.">
+      <form onSubmit={handleSubmit}>
 
-        <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr]">
-          <Paper elevation={0} className="rounded-[28px] border border-[#ecd8c2] bg-[#fffdfb] p-6 shadow-[0_24px_60px_rgba(38,28,20,0.08)] md:p-8">
-            <Box className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#fff0df] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#a95d12]">
-              <AccountCircleOutlined fontSize="small" />
-              Mein Konto
-            </Box>
+        {message && (
+          <Box
+            role={success || submitting ? "status" : "alert"}
+            className="mb-6 flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium"
+            sx={{
+              borderColor: submitting ? "#ded4c8" : success ? "#b8dac7" : "#e9b7b0",
+              backgroundColor: submitting ? "#f3eee7" : success ? "#eef8f1" : "#fff1ef",
+              color: submitting ? "#514337" : success ? "#127045" : "#912018",
+            }}
+          >
+            {success ? <CheckCircleOutline fontSize="small" /> : !submitting && <ErrorOutline fontSize="small" />}
+            {message}
+          </Box>
+        )}
 
-            <Typography variant="h1" className="text-4xl font-bold tracking-[-0.04em] text-[#1f2937] md:text-5xl" style={{ fontFamily: "var(--font-fraunces)" }}>
-              Willkommen zurück
-            </Typography>
+        <div className="grid gap-4">
+          <TextField
+            fullWidth
+            id="loginMail"
+            label="E-Mail"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <MailOutline fontSize="small" className="text-gray-400" />
+                </InputAdornment>
+              ),
+            }}
+            sx={inputSx}
+          />
 
-            <Typography variant="body1" className="mt-4 max-w-lg text-base leading-relaxed text-gray-600">
-              Melde dich an, um Bestellungen, Versanddaten und deine persönlichen Einstellungen jederzeit schnell zu verwalten.
-            </Typography>
+          <TextField
+            fullWidth
+            id="loginPassword"
+            label="Passwort"
+            type={showPassword ? "text" : "password"}
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <LockOutline fontSize="small" className="text-gray-400" />
+                </InputAdornment>
+              ),
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton type="button" edge="end" aria-label="Passwort anzeigen" aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)} sx={{ width: 44, height: 44, color: "#655448", "&.Mui-focusVisible": { outline: "2px solid #8a5b30" } }}>
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+            sx={inputSx}
+          />
 
-            <Box className="mt-8 space-y-3">
-              {features.map((item, index) => (
-                <Box
-                  key={item.title}
-                  className="flex items-start gap-3 rounded-2xl border border-[#f0e6db] bg-[#fffaf5] p-4 shadow-[0_8px_20px_rgba(0,0,0,0.02)]"
+          <Box className="flex flex-wrap items-center justify-between gap-x-4">
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
                   sx={{
-                    transform: index === 1 ? "translateX(4px)" : index === 2 ? "translateX(8px)" : "none",
+                    color: "#74675b",
+                    minWidth: 44,
+                    minHeight: 44,
+                    "&.Mui-checked": { color: "#794b25" },
+                    "&.Mui-focusVisible": { outline: "2px solid #8a5b30" },
                   }}
-                >
-                  <Box className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-full bg-[#fce5c9] text-[#b65d00]">{item.icon}</Box>
-                  <Box>
-                    <Typography variant="subtitle2" className="text-base font-semibold text-gray-900">{item.title}</Typography>
-                    <Typography variant="body2" className="mt-1 text-sm leading-relaxed text-gray-600">{item.desc}</Typography>
-                  </Box>
-                </Box>
-              ))}
-            </Box>
-
-            <Box className="mt-8 rounded-[22px] border border-[#f0e0c9] bg-[#fff6ec] p-5">
-              <Typography variant="subtitle2" className="text-base font-semibold text-gray-900">
-                Noch kein Konto?
-              </Typography>
-              <Typography variant="body2" className="mt-1 text-sm text-gray-600">
-                Jetzt registrieren und deine Lieblingsprodukte in wenigen Klicks sichern.
-              </Typography>
-              <Link href="/registrieren" className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#efb169] bg-white px-4 py-2 text-sm font-semibold text-[#8d4700] transition hover:-translate-y-0.5 hover:border-[#d37a18] hover:text-[#7a3e00]">
-                Jetzt registrieren
-                <ArrowForward fontSize="small" />
-              </Link>
-            </Box>
-          </Paper>
-
-          <Paper elevation={0} component="form" onSubmit={handleSubmit} className="rounded-[28px] border border-[#eadcc5] bg-[#fffefc] p-6 shadow-[0_16px_40px_rgba(31,41,55,0.05)] md:p-8">
-            <Box className="mb-7">
-              <Typography variant="h2" className="text-2xl font-bold tracking-[-0.03em] text-gray-900">
-                Einloggen
-              </Typography>
-              <Typography variant="body2" className="mt-2 text-sm text-gray-600">
-                Bitte gib deine Zugangsdaten ein.
-              </Typography>
-            </Box>
-
-            {message && (
-              <Box
-                className="mb-6 flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium"
-                sx={{
-                  borderColor: success ? "rgba(34,197,94,0.3)" : "rgba(239,68,68,0.25)",
-                  backgroundColor: success ? "rgba(34,197,94,0.05)" : "rgba(239,68,68,0.04)",
-                  color: success ? "#127a45" : "#b42318",
-                }}
-              >
-                {success ? <CheckCircleOutline fontSize="small" /> : <ErrorOutline fontSize="small" />}
-                {message}
-              </Box>
-            )}
-
-            <Box className="space-y-5">
-              <TextField
-                id="loginMail"
-                label="E-Mail"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <MailOutline fontSize="small" className="text-gray-400" />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={inputSx}
-              />
-
-              <TextField
-                id="loginPassword"
-                label="Passwort"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LockOutline fontSize="small" className="text-gray-400" />
-                    </InputAdornment>
-                  ),
-                }}
-                sx={inputSx}
-              />
-
-              <Box className="flex items-center justify-between gap-3">
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      sx={{
-                        color: "#d1d5db",
-                        "&.Mui-checked": { color: "#fe8b19" },
-                      }}
-                    />
-                  }
-                  label={<span className="text-sm text-[#4b5563]">Angemeldet bleiben</span>}
                 />
+              }
+              label={<span className="text-sm text-[#4b5563]">Angemeldet bleiben</span>}
+            />
 
-                <Button href="/konto" component={Link} variant="text" className="normal-case text-sm" sx={{ color: "#d96b08", "&:hover": { backgroundColor: "transparent", color: "#a84900" } }}>
-                  Passwort vergessen?
-                </Button>
-              </Box>
+            <Link href="/kontakt" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#794b25] underline underline-offset-4">
+              Hilfe beim Anmelden
+            </Link>
+          </Box>
 
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={submitting}
-                className="normal-case"
-                sx={{
-                  width: "100%",
-                  borderRadius: "9999px",
-                  background: "linear-gradient(135deg, #ea8b2d 0%, #d96b08 100%)",
-                  color: "#fff",
-                  fontWeight: 700,
-                  py: 1.5,
-                  boxShadow: "0 12px 28px rgba(217,107,8,0.22)",
-                  "&:hover": {
-                    background: "linear-gradient(135deg, #de7b1d 0%, #c45d00 100%)",
-                    boxShadow: "0 16px 32px rgba(217,107,8,0.28)",
-                  },
-                  "&.Mui-disabled": { opacity: 0.6 },
-                }}
-                endIcon={!submitting && <ArrowForward fontSize="small" />}
-              >
-                {submitting ? "Wird angemeldet..." : "Anmelden"}
-              </Button>
-            </Box>
-
-            <Typography variant="body2" className="mt-6 text-center text-sm text-gray-600">
-              Noch kein Konto?{" "}
-              <Link href="/registrieren" className="font-semibold text-[#d96b08] underline decoration-[#d96b08]/30 underline-offset-4 transition hover:text-[#a84900]">
-                Jetzt registrieren
-              </Link>
-            </Typography>
-          </Paper>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={submitting}
+            sx={accountAction}
+            endIcon={!submitting && <ArrowForward fontSize="small" />}
+          >
+            {submitting ? "Wird angemeldet..." : "Anmelden"}
+          </Button>
         </div>
-      </div>
-    </section>
+
+        <Typography variant="body2" className="mt-6 text-center text-sm text-gray-600">
+          Noch kein Konto?{" "}
+          <Link href="/registrieren" className="inline-flex min-h-11 items-center font-semibold text-[#794b25] underline underline-offset-4">
+            Jetzt registrieren
+          </Link>
+        </Typography>
+      </form>
+    </AccountEntry>
   );
 }
