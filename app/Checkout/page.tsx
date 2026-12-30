@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
-import { SHOPWARE_CART_URL } from "@/lib/shopwareStorefront";
+import CheckoutClient from "./CheckoutClient";
 
 export default function CheckoutPage() {
-  redirect(SHOPWARE_CART_URL);
+  return <CheckoutClient initialContextToken="" />;
 }

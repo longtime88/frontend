@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  getStoreApiAccessKey,
-  shopwareFetch,
-} from "@/lib/shopwareStorefront";
+import { getStoreApiAccessKey, shopwareFetch } from "@/lib/shopwareStorefront";
 
 type ShopwareResponse = {
   elements?: unknown;

@@ -48,9 +48,11 @@ export default function ChatWidget() {
       ]);
     } catch (requestError) {
       setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Die Nachricht konnte nicht gesendet werden.",
+        requestError instanceof TypeError
+          ? "Netzwerkfehler: Der Server ist nicht erreichbar. Bitte prüfe, ob das Backend läuft."
+          : requestError instanceof Error
+            ? requestError.message
+            : "Die Nachricht konnte nicht gesendet werden.",
       );
     } finally {
       setIsSending(false);
