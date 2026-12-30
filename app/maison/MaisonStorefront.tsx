@@ -106,6 +106,29 @@ const COPY = {
 
 const PRODUCTS: Product[] = []
 
+const SHOP_NAV = [
+  { label: COPY.newArrivals, href: "#featured" },
+  { label: COPY.collections, href: "#collection" },
+  { label: COPY.sale, href: "#sale" },
+]
+
+function FooterLinks({ links }: { links: readonly string[] }) {
+  return (
+    <ul>
+      {links.map((link) => (
+        <li key={link}>
+          <a
+            href="#"
+            className="flex min-h-11 items-center py-2 text-sm text-[#d0c7bc] hover:text-white motion-safe:transition-colors lg:min-h-0 lg:py-1.5"
+          >
+            {link}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function StarRating({ rating }: { rating: number }) {
   return (
     <div className="flex gap-0.5">
@@ -423,12 +446,15 @@ export default function MaisonStorefront() {
       style={{ fontFamily: "Inter, system-ui, sans-serif" }}
     >
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-gray-100">
+      <header className="sticky top-0 z-30 border-b border-[#e5ded5] bg-[#faf8f5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-16">
             {/* Mobile menu */}
             <button
-              className="lg:hidden text-[#0d0d0d] p-1"
+              className="-ml-2 inline-grid size-11 place-items-center text-[#0d0d0d] lg:hidden"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="maison-mobile-menu"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               <svg
@@ -452,13 +478,13 @@ export default function MaisonStorefront() {
 
             {/* Nav left */}
             <nav className="hidden lg:flex items-center gap-8">
-              {[COPY.newArrivals, COPY.collections, COPY.sale].map((item) => (
+              {SHOP_NAV.map(({ label, href }) => (
                 <a
-                  key={item}
-                  href="#"
-                  className="text-sm font-medium text-[#3a3a3a] hover:text-[#0d0d0d] transition-colors tracking-wide"
+                  key={label}
+                  href={href}
+                  className="inline-flex min-h-11 items-center text-sm font-medium tracking-wide text-[#3a3a3a] hover:text-[#0d0d0d] motion-safe:transition-colors"
                 >
-                  {item}
+                  {label}
                 </a>
               ))}
             </nav>
@@ -525,7 +551,8 @@ export default function MaisonStorefront() {
               </button>
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative text-[#3a3a3a] hover:text-[#0d0d0d] transition-colors"
+                aria-label={`${COPY.cart} (${cartCount})`}
+                className="relative -mr-2 grid size-11 place-items-center text-[#3a3a3a] hover:text-[#0d0d0d] motion-safe:transition-colors"
               >
                 <svg
                   className="w-5 h-5"
@@ -541,7 +568,7 @@ export default function MaisonStorefront() {
                   />
                 </svg>
                 {cartCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-[#c8a97e] text-white text-xs w-4 h-4 rounded-full flex items-center justify-center font-medium leading-none">
+                  <span className="absolute right-0 top-0 flex size-5 items-center justify-center rounded-full bg-[#c8a97e] text-xs font-medium leading-none text-[#0d0d0d]">
                     {cartCount}
                   </span>
                 )}
@@ -569,36 +596,34 @@ export default function MaisonStorefront() {
         </div>
 
         {/* Mobile menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-gray-100 bg-white px-4 py-4 space-y-3">
-            {[
-              COPY.newArrivals,
-              COPY.collections,
-              COPY.sale,
-              COPY.account,
-              COPY.wishlist,
-            ].map((item) => (
-              <a
-                key={item}
-                href="#"
-                className="block text-sm font-medium text-[#3a3a3a] hover:text-[#0d0d0d] py-1"
-              >
-                {item}
-              </a>
-            ))}
-          </div>
-        )}
+        <nav
+          id="maison-mobile-menu"
+          aria-label="Mobile navigation"
+          hidden={!mobileMenuOpen}
+          className="border-t border-[#e5ded5] px-4 py-2 sm:px-6 lg:hidden"
+        >
+          {[...SHOP_NAV, { label: COPY.account, href: "#" }, { label: COPY.wishlist, href: "#" }].map(({ label, href }) => (
+            <a
+              key={label}
+              href={href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-11 items-center border-b border-[#e5ded5] py-2 text-sm font-medium text-[#3a3a3a] last:border-0 hover:text-[#0d0d0d]"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
       </header>
 
       {/* Hero */}
-      <section className="relative bg-[#111111] overflow-hidden">
-        <div className="grid lg:grid-cols-2 min-h-[560px]">
-          <div className="flex flex-col justify-center px-8 sm:px-12 lg:px-16 py-16 lg:py-20">
-            <p className="text-[#c8a97e] text-xs tracking-[0.25em] uppercase font-medium mb-5">
+      <section id="collection" className="relative scroll-mt-16 overflow-hidden bg-[#111111]">
+        <div className="grid lg:min-h-[560px] lg:grid-cols-2">
+          <div className="flex flex-col justify-center bg-linear-to-br from-[#241d17] via-[#181512] to-[#111111] px-4 pb-8 pt-10 sm:px-6 sm:py-14 lg:px-16 lg:py-20">
+            <p className="mb-4 text-sm font-medium uppercase tracking-[0.16em] text-[#d6bc98]">
               {COPY.heroEyebrow}
             </p>
             <h2
-              className="text-white text-4xl sm:text-5xl lg:text-6xl leading-[1.05] mb-6"
+              className="mb-4 text-4xl leading-[1.08] text-white sm:text-5xl lg:mb-6 lg:text-6xl"
               style={{
                 fontFamily: "'Playfair Display', Georgia, serif",
                 fontWeight: 500,
@@ -608,14 +633,14 @@ export default function MaisonStorefront() {
               <br />
               <em>{COPY.heroTitleEmphasis}</em>
             </h2>
-            <p className="text-[#888888] text-base leading-relaxed max-w-sm mb-8">
+            <p className="mb-6 max-w-sm text-base leading-relaxed text-[#d0c7bc] lg:mb-8">
               {COPY.heroDescription}
             </p>
-            <div className="flex gap-4">
-              <button className="bg-[#c8a97e] text-white px-7 py-3 text-sm font-medium tracking-wider uppercase hover:bg-[#a8895e] transition-colors">
+            <div className="flex flex-wrap gap-3">
+              <a href="#featured" className="inline-flex min-h-11 items-center justify-center bg-[#c8a97e] px-4 py-3 text-center text-sm font-medium uppercase tracking-wide text-[#0d0d0d] hover:bg-[#d6bc98] motion-safe:transition-colors sm:px-7">
                 {COPY.shopNow}
-              </button>
-              <button className="border border-white/30 text-white px-7 py-3 text-sm font-medium tracking-wider uppercase hover:border-white/60 transition-colors">
+              </a>
+              <button className="min-h-11 border border-[#a19180] px-4 py-3 text-sm font-medium uppercase tracking-wide text-white hover:border-white motion-safe:transition-colors sm:px-7">
                 {COPY.viewLookbook}
               </button>
             </div>
@@ -630,16 +655,16 @@ export default function MaisonStorefront() {
           </div>
         </div>
         {/* Stats bar */}
-        <div className="border-t border-white/10 px-8 sm:px-12 lg:px-16 py-4">
-          <div className="grid grid-cols-3 max-w-md gap-8">
+        <div className="border-y border-white/10 bg-[#1d1814] px-4 py-4 sm:px-6 lg:px-16">
+          <div className="grid max-w-md grid-cols-3 divide-x divide-white/15">
             {[
               ["12k+", COPY.happyCustomers],
               ["350+", COPY.products],
               [COPY.free, COPY.returns],
             ].map(([val, label]) => (
-              <div key={label}>
+              <div key={label} className="min-w-0 px-2 first:pl-0 last:pr-0 sm:px-4">
                 <p className="text-[#c8a97e] font-semibold text-lg">{val}</p>
-                <p className="text-[#888888] text-xs tracking-wide">{label}</p>
+                <p className="text-sm leading-snug text-[#d0c7bc]">{label}</p>
               </div>
             ))}
           </div>
@@ -647,10 +672,10 @@ export default function MaisonStorefront() {
       </section>
 
       {/* Products */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="flex items-end justify-between mb-8">
+      <section id="featured" className="mx-auto max-w-7xl scroll-mt-16 px-4 py-10 sm:px-6 lg:py-16">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 sm:mb-8">
           <div>
-            <p className="text-[#c8a97e] text-xs tracking-[0.2em] uppercase font-medium mb-2">
+            <p className="mb-2 text-sm font-medium uppercase tracking-[0.16em] text-[#795d3f]">
               {COPY.curatedForYou}
             </p>
             <h2
@@ -663,7 +688,7 @@ export default function MaisonStorefront() {
               {COPY.featuredProducts}
             </h2>
           </div>
-          <div className="text-sm text-[#888888]">
+          <div className="text-sm text-[#615951]">
             {filtered.length} {COPY.items}
           </div>
         </div>
@@ -688,7 +713,7 @@ export default function MaisonStorefront() {
         )}
 
         {filtered.length === 0 ? (
-          <div className="text-center py-20 text-[#888888]">
+          <div className="py-8 text-center text-[#615951] lg:py-20">
             {COPY.noProducts}
           </div>
         ) : (
@@ -705,11 +730,11 @@ export default function MaisonStorefront() {
       </section>
 
       {/* Banner */}
-      <section className="mx-4 sm:mx-6 mb-16 max-w-7xl lg:mx-auto">
+      <section id="sale" className="mx-4 mb-10 max-w-7xl scroll-mt-20 sm:mx-6 lg:mx-auto lg:mb-16">
         <div className="relative bg-[#0d0d0d] overflow-hidden">
           <div className="grid lg:grid-cols-2">
-            <div className="px-10 py-14 lg:py-16 flex flex-col justify-center">
-              <p className="text-[#c8a97e] text-xs tracking-[0.2em] uppercase font-medium mb-4">
+            <div className="flex flex-col justify-center px-5 py-8 sm:px-10 sm:py-12 lg:py-16">
+              <p className="mb-3 text-sm font-medium uppercase tracking-[0.16em] text-[#d6bc98]">
                 {COPY.limitedTime}
               </p>
               <h3
@@ -723,12 +748,12 @@ export default function MaisonStorefront() {
                 <br />
                 <em>{COPY.selectStyles}</em>
               </h3>
-              <p className="text-[#888888] text-sm leading-relaxed mb-6 max-w-xs">
+              <p className="mb-5 max-w-xs text-sm leading-relaxed text-[#d0c7bc]">
                 {COPY.saleDescription}
               </p>
               <button
                 onClick={() => setActiveCategory("All")}
-                className="self-start bg-[#c8a97e] text-white px-6 py-3 text-sm font-medium tracking-wider uppercase hover:bg-[#a8895e] transition-colors"
+                className="min-h-11 self-start bg-[#c8a97e] px-5 py-3 text-sm font-medium uppercase tracking-wide text-[#0d0d0d] hover:bg-[#d6bc98] motion-safe:transition-colors"
               >
                 {COPY.shopSale}
               </button>
@@ -773,9 +798,9 @@ export default function MaisonStorefront() {
       </section>
 
       {/* Newsletter */}
-      <section className="bg-[#ede9e4] py-16">
+      <section className="bg-[#ede9e4] py-10 sm:py-16">
         <div className="max-w-xl mx-auto px-4 sm:px-6 text-center">
-          <p className="text-[#c8a97e] text-xs tracking-[0.2em] uppercase font-medium mb-3">
+          <p className="mb-3 text-sm font-medium uppercase tracking-[0.16em] text-[#795d3f]">
             {COPY.newsletterEyebrow}
           </p>
           <h3
@@ -787,7 +812,7 @@ export default function MaisonStorefront() {
           >
             {COPY.newsletterTitle}
           </h3>
-          <p className="text-sm text-[#888888] mb-6 leading-relaxed">
+          <p className="mb-6 text-sm leading-relaxed text-[#615951]">
             {COPY.newsletterDescription}
           </p>
           <div className="flex gap-2 max-w-sm mx-auto">
@@ -810,26 +835,26 @@ export default function MaisonStorefront() {
                 <path d="M8 9h8M8 13h5" />
               </svg>
             </button>
-            <button className="bg-[#0d0d0d] text-white px-5 py-3 text-xs font-medium tracking-wider uppercase hover:bg-[#3a3a3a] transition-colors whitespace-nowrap">
+            <button className="min-h-11 bg-[#0d0d0d] px-5 py-3 text-sm font-medium uppercase tracking-wide text-white hover:bg-[#3a3a3a] motion-safe:transition-colors">
               {COPY.subscribe}
             </button>
           </div>
-          <p className="text-xs text-[#888888] mt-3">{COPY.noSpam}</p>
+          <p className="mt-3 text-sm text-[#615951]">{COPY.noSpam}</p>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#0d0d0d] text-white py-12">
+      <footer className="border-t border-[#5b4a39] bg-[#171310] pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-8 text-white sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
-            <div>
+          <div className="mb-2 grid sm:mb-8 lg:grid-cols-4 lg:gap-x-10">
+            <div className="pb-5 lg:pb-0">
               <h4
-                className="font-display text-xl font-semibold mb-4"
+                className="mb-2 font-display text-2xl font-semibold"
                 style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
               >
                 Maison<span className="text-[#c8a97e]">.</span>
               </h4>
-              <p className="text-[#888888] text-sm leading-relaxed">
+              <p className="max-w-xs text-sm leading-relaxed text-[#d0c7bc]">
                 {COPY.footerDescription}
               </p>
             </div>
@@ -838,33 +863,31 @@ export default function MaisonStorefront() {
               { title: COPY.help, links: COPY.footerHelpLinks },
               { title: COPY.company, links: COPY.footerCompanyLinks },
             ].map(({ title, links }) => (
-              <div key={title}>
-                <p className="text-xs font-semibold tracking-widest uppercase mb-4 text-[#c8a97e]">
-                  {title}
-                </p>
-                <ul className="space-y-2">
-                  {links.map((link) => (
-                    <li key={link}>
-                      <a
-                        href="#"
-                        className="text-sm text-[#888888] hover:text-white transition-colors"
-                      >
-                        {link}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+              <div key={title} className="border-t border-white/15 lg:border-0">
+                <details className="group lg:hidden">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold uppercase tracking-wide text-[#d6bc98] [&::-webkit-details-marker]:hidden">
+                    {title}
+                    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 group-open:rotate-180 motion-safe:transition-transform" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="m4 6 4 4 4-4" />
+                    </svg>
+                  </summary>
+                  <FooterLinks links={links} />
+                </details>
+                <div className="hidden lg:block">
+                  <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#d6bc98]">{title}</p>
+                  <FooterLinks links={links} />
+                </div>
               </div>
             ))}
           </div>
-          <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <p className="text-[#888888] text-xs">{COPY.copyright}</p>
-            <div className="flex gap-5">
+          <div className="flex flex-col items-start justify-between gap-1 border-t border-white/15 pt-4 sm:flex-row sm:items-center">
+            <p className="text-sm text-[#d0c7bc]">{COPY.copyright}</p>
+            <div className="flex flex-wrap gap-x-4">
               {["Instagram", "Pinterest", "Facebook"].map((s) => (
                 <a
                   key={s}
                   href="#"
-                  className="text-xs text-[#888888] hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center text-sm text-[#d0c7bc] hover:text-white motion-safe:transition-colors"
                 >
                   {s}
                 </a>
