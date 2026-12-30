@@ -5,6 +5,7 @@ import "./globals.css";
 import Header from '@/app/components/Header';
 import Footer from "@/app/components/Footer";
 import CartDrawer from "@/app/components/CartDrawer";
+import StorefrontLayout from "@/app/components/StorefrontLayout";
 
 
 
@@ -41,10 +42,9 @@ export default function RootLayout({
   return (
     <html lang="de">
       <body suppressHydrationWarning className={`${manrope.variable} ${fraunces.variable} flex min-h-screen flex-col antialiased`}>
-        <Header />
-        <main className="mx-auto w-full flex-1">{children}</main>
-        <Footer />
-        <CartDrawer />
+        <StorefrontLayout header={<Header />} footer={<Footer />} cart={<CartDrawer />}>
+          {children}
+        </StorefrontLayout>
         <Script src="https://mcp.figma.com/mcp/html-to-design/capture.js" strategy="afterInteractive" />
       </body>
     </html>
