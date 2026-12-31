@@ -1,4 +1,4 @@
-# Molinka Frontend — Next.js Shopware 6 Storefront
+Frontend — Next.js Shopware 6 Storefront
 
 Dieses Repository ist die Frontend-Schicht eines modernen E-Commerce-Ökosystems basierend auf Next.js 16, React 19 und Shopware 6.7. Das Frontend kommuniziert über ein Shopware-Backend mit erweiterten MVC-Plugins und bietet eine schnelle, moderne Storefront für Produkte, Services und Kundenprozesse.
 
@@ -35,7 +35,7 @@ Das System besteht aus zwei Hauptteilen:
 - Frontend: `longtime88/frontend`
 - Shopware Backend: `longtime88/shopware-backend`
 - FastAPI: `longtime88/fastapi`
-- E-Commerce Präsentation: `longtime88/fachinformatiker-ecommerce`
+
 
 ## Projektstruktur
 
